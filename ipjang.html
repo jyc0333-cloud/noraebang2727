@@ -42,7 +42,21 @@ li.in .chk{background:var(--green);color:#0d2a1a;box-shadow:0 4px 0 #2e9e5d}
 .empty{text-align:center;color:var(--dim);padding:20px 8px;display:block;background:none;border:0}
 .hint{font-size:12px;color:var(--dim);line-height:1.5}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--case-ink);color:var(--case);font-family:var(--fd);padding:9px 16px;border-radius:999px}
+
+html[data-skin="k"] body{background:#120e0b!important;background-image:radial-gradient(60% 50% at 50% 0%,rgba(255,63,164,.18),transparent 70%),repeating-linear-gradient(90deg,#16110d 0 22px,#1d1611 22px 24px)!important}
+html[data-skin="k"] .case{background:linear-gradient(#3a3330,#26211e);box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 18px 40px rgba(0,0,0,.6)}
+html[data-skin="k"] h1{color:#fff;text-shadow:0 0 4px #ff3fa4,0 0 12px #ff3fa4}html[data-skin="k"] h1 b{color:#fff;text-shadow:0 0 4px #4ff0ff,0 0 12px #4ff0ff}
+html[data-skin="cy"] body{background:#fff!important;background-image:radial-gradient(#cfe9fb 1.6px,transparent 1.7px)!important;background-size:16px 16px!important}
+html[data-skin="cy"] .case{background:#fff;border:3px solid #9fd0f0;box-shadow:6px 6px 0 #ffc4de}
+html[data-skin="cy"] h1{color:#ff74b1}html[data-skin="cy"] h1 b{color:#58b4ee}
+html[data-skin="cy"] .screen{background:linear-gradient(160deg,#f3fbff,#fff4fa);color:#3f3a58}
+html[data-skin="cy"] .sum div,html[data-skin="cy"] li{background:#fff;border:2px dashed #ffb3d4}
+html[data-skin="cy"] .t small,html[data-skin="cy"] .sum span,html[data-skin="cy"] .hint,html[data-skin="cy"] .src{color:#7d86a6}
+html[data-skin="cy"] .tools input,html[data-skin="cy"] .tab,html[data-skin="cy"] .btn{background:#fff;color:#2a7bb5;border-color:#9fd0f0}
+html[data-skin="cy"] .tab[aria-pressed="true"]{background:#fff6a8;color:#5a4a00;border-color:#f2c94c}
+html[data-skin="cy"] .sum b{color:#e8559a}html[data-skin="cy"] .no{color:#2a8fd6}
 </style>
+<script>try{document.documentElement.dataset.skin=JSON.parse(localStorage.getItem("u2727.skin")||'"k"')}catch(e){}</script>
 </head>
 <body>
 <div class="case">
