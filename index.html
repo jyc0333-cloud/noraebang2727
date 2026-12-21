@@ -162,7 +162,7 @@ input[type=range]{width:100%;accent-color:var(--wipe)}
 .fame .n{min-width:0;overflow-wrap:anywhere}
 .fame .n small{color:var(--dim);margin-left:6px}
 
-/* 곡 관리 */
+/* 관리자 모드 */
 .manage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px}
 @media (max-width:760px){.manage{grid-template-columns:1fr}}
 .list{max-height:520px;overflow:auto;border-radius:10px;background:rgba(0,0,0,.22)}
@@ -338,7 +338,7 @@ h2{font-size:22px}
 .bprev tr.dup td{color:var(--dim);text-decoration:line-through}
 .bprev tr.bad td{color:var(--pink)}
 .bsum{font-size:14px;color:var(--wipe)}
-/* 곡 관리 v2 */
+/* 관리자 모드 v2 */
 #v-songs{display:grid;gap:10px}
 .sm-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .sm-head h2{margin:0}
@@ -705,6 +705,15 @@ nav #fs{margin-left:0!important}
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" media="print" onload="this.media='all'">
 <style id="skin-css">
+.pin-ov{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(10,8,20,.6);padding:16px}
+.pin-box{width:min(360px,100%);background:radial-gradient(120% 90% at 50% 40%,var(--screen),var(--screen-deep));color:var(--ink);border-radius:18px;padding:22px;display:grid;gap:10px;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.5);border:4px solid var(--case)}
+.pin-box h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:26px;color:var(--wipe)}.pin-box p{margin:0;font-size:14px;color:var(--dim)}
+#pin-in{font-family:var(--f-num);font-size:44px;letter-spacing:14px;text-align:center;width:100%;padding:6px 0 6px 14px;border-radius:12px;border:3px solid var(--cyan);background:#071a0e;color:#7dff9a}
+.pin-err{color:var(--pink)!important;min-height:1.2em}.pin-box.shake{animation:pinsh .35s}
+@keyframes pinsh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pin-btns{display:flex;gap:10px;justify-content:center}.pin-btns .btn{min-width:110px;height:46px}
+.sm-head .skin-pick{margin-left:auto;color:var(--ink)}.sm-head #adm-lock{font-size:14px;padding:6px 12px}
+html[data-skin="cy"] .pin-box{background:#fff;border-color:#9fd0f0}html[data-skin="cy"] #pin-in{background:#f3fbff;color:#2a8fd6;border-color:#9fd0f0}
 /* ===== 디자인 선택: 1) 노래방 기계  2) 싸이월드 ===== */
 .skin-pick{display:flex;gap:4px;align-items:center;font-size:13px}
 .skin-pick button{font-family:var(--f-display);font-size:14px;height:30px;padding:0 10px;border-radius:999px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer;opacity:.75}
@@ -786,16 +795,19 @@ html[data-skin="cy"] .skin-pick{color:#d14a8a}
 html[data-skin="cy"] select option{background:#fff;color:#3f3a58}
 </style>
 <script>try{document.documentElement.dataset.skin=JSON.parse(localStorage.getItem("u2727.skin")||'"k"')}catch(e){document.documentElement.dataset.skin="k"}</script>
+<div class="pin-ov" id="pin-ov" hidden role="dialog" aria-modal="true" aria-labelledby="pin-t"><form class="pin-box" id="pin-form">
+<h3 id="pin-t">🔒 관리자 모드</h3><p>진행 요원 전용이에요. 핀번호 4자리를 입력해 주세요.</p>
+<input id="pin-in" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="핀번호" placeholder="••••">
+<p class="pin-err" id="pin-err"></p><div class="pin-btns"><button class="btn ghost" type="button" id="pin-cancel">취소</button><button class="btn go" type="submit">들어가기</button></div></form></div>
 <div class="case">
   <div class="top">
     <div class="brand"><h1>노래방: 응답하라 <b>2727</b></h1></div>
-    <div class="skin-pick" role="group" aria-label="디자인 선택"><span>🎨</span><button type="button" data-skin="k" aria-pressed="false"><span>1 노래방 기계</span></button><button type="button" data-skin="cy" aria-pressed="false"><span>2 싸이월드</span></button></div>
     <div class="leds" aria-hidden="true"><i class="led on"></i><i class="led"></i><i class="led on"></i><span id="clock">--:--</span></div>
   </div>
   <nav role="tablist" aria-label="코너 선택">
     <button class="key" role="tab" data-view="battle" id="tab-battle">🎤 대결! 노래방</button>
-    <button class="key" role="tab" data-view="queue" id="tab-queue">📝 등록 · 대기열</button>
-    <button class="key" role="tab" data-view="songs" id="tab-songs">곡 관리</button>
+    <button class="key" role="tab" data-view="queue" id="tab-queue">📝 입장 등록</button>
+    <button class="key" role="tab" data-view="songs" id="tab-songs">🔒 관리자 모드</button>
     <button class="key" id="tab-entry" type="button">🎟 입장 명단</button>
     <button class="key bonus" role="tab" data-view="nolto" id="tab-nolto">🎵 놀토 노래방 (보너스)</button>
     <button class="key" id="fs" type="button">전체화면</button>
@@ -913,7 +925,7 @@ html[data-skin="cy"] select option{background:#fff;color:#3f3a58}
         <span class="tb-round" id="tb-round" style="font-size:18px"></span>
         <div class="tb-steps" id="tb-steps"></div>
         <span class="tb-nextm" id="tb-nextm"></span>
-        <div class="tb-tools"><button class="btn ghost" id="tb-guide-btn" type="button" title="쉬는 시간에 진행 방법을 화면 가득 크게 보여줘요">📖 쉬는 시간 안내</button><button class="btn ghost" id="tb-board-btn" type="button" title="관객용 큰 화면 창 열기">📺 전광판</button><button class="btn ghost" id="tb-check-btn" type="button">🔧 부스 점검</button><button class="btn ghost" id="tb-q-btn" type="button">📝 등록 · 대기열</button></div>
+        <div class="tb-tools"><button class="btn ghost" id="tb-guide-btn" type="button" title="쉬는 시간에 진행 방법을 화면 가득 크게 보여줘요">📖 쉬는 시간 안내</button><button class="btn ghost" id="tb-board-btn" type="button" title="관객용 큰 화면 창 열기">📺 전광판</button><button class="btn ghost" id="tb-check-btn" type="button">🔧 부스 점검</button><button class="btn ghost" id="tb-q-btn" type="button">📝 입장 등록</button></div>
       </div>
 
       <!-- 준비: 팀 선택 · 선곡 · 오늘의 순위 -->
@@ -1010,13 +1022,13 @@ html[data-skin="cy"] select option{background:#fff;color:#3f3a58}
         <div class="tw-title" id="tw-title"></div>
         <ol class="tw-rank" id="tw-rank"></ol>
         <div class="tw-log" id="tw-log"></div>
-        <div class="tw-btns"><button class="btn go" id="tw-sd" type="button" hidden>⚡ 결정전</button><button class="btn go" id="tw-next" type="button">▶ 다음 대결</button><button class="btn ghost" id="tw-undo2" type="button">↩ 되돌리기</button><button class="btn ghost" id="tw-q" type="button">📝 등록 · 대기열</button></div>
+        <div class="tw-btns"><button class="btn go" id="tw-sd" type="button" hidden>⚡ 결정전</button><button class="btn go" id="tw-next" type="button">▶ 다음 대결</button><button class="btn ghost" id="tw-undo2" type="button">↩ 되돌리기</button><button class="btn ghost" id="tw-q" type="button">📝 입장 등록</button></div>
       </div>
     </section>
 
-    <!-- 등록 · 대기열 -->
+    <!-- 입장 등록 -->
     <section class="view" id="v-queue" hidden>
-      <h2>등록 · 대기열</h2>
+      <h2>입장 등록</h2>
 <div class="gf-bar" id="gf-bar">
         <span class="gf-tag">📋 구글 설문 등록</span>
         <span class="gf-stat" id="gf-stat">아직 연결 안 됨</span>
@@ -1074,9 +1086,9 @@ html[data-skin="cy"] select option{background:#fff;color:#3f3a58}
       </div>
     </section>
 
-    <!-- 곡 관리 -->
+    <!-- 관리자 모드 -->
     <section class="view" id="v-songs" hidden>
-      <div class="sm-head"><h2>곡 관리</h2><span class="hint" id="sm-count"></span><span class="hint">곡을 골라 고치고 <b style="color:var(--wipe);font-weight:400">저장</b>을 누르세요. <b style="color:var(--wipe);font-weight:400">+ 새 곡</b>으로 직접 추가할 수도 있어요.</span></div>
+      <div class="sm-head"><h2>관리자 모드</h2><div class="skin-pick" role="group" aria-label="디자인 테마"><span>🎨 디자인 테마</span><button type="button" data-skin="k" aria-pressed="false"><span>1 노래방 기계</span></button><button type="button" data-skin="cy" aria-pressed="false"><span>2 싸이월드</span></button></div><button class="btn ghost" id="adm-lock" type="button">🔒 잠그기</button><span class="hint" id="sm-count"></span><span class="hint">곡을 골라 고치고 <b style="color:var(--wipe);font-weight:400">저장</b>을 누르세요. <b style="color:var(--wipe);font-weight:400">+ 새 곡</b>으로 직접 추가할 수도 있어요.</span></div>
       <div class="manage">
         <div class="lcol">
           <div class="lq"><input class="in" id="list-q" placeholder="🔍 목록에서 찾기 (제목, 가수, 번호)" autocomplete="off"><button class="btn" id="add" type="button">+ 새 곡</button></div>
@@ -1511,7 +1523,16 @@ function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)re
 
 /* ---------- routing ---------- */
 const views=["battle","queue","songs","nolto"];
-function show(v){if(!views.includes(v))v="battle";{const vb=document.querySelector(".vbar");if(vb)vb.hidden=v!=="nolto"}views.forEach(x=>{$("v-"+x).hidden=x!==v;$("tab-"+x).setAttribute("aria-selected",x===v)});
+let adminOK=false;try{adminOK=sessionStorage.getItem("u2727.admin")==="1"}catch(e){}
+function askPin(){const o=$("pin-ov");o.hidden=false;$("pin-in").value="";$("pin-err").textContent="";setTimeout(()=>$("pin-in").focus(),30)}
+$("pin-form").onsubmit=e=>{e.preventDefault();if($("pin-in").value==="2727"){adminOK=true;try{sessionStorage.setItem("u2727.admin","1")}catch(_){}$("pin-ov").hidden=true;show("songs")}
+  else{$("pin-err").textContent="핀번호가 달라요";const b=$("pin-form");b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");$("pin-in").value="";$("pin-in").focus()}};
+$("pin-in").oninput=()=>{const v=$("pin-in").value.replace(/\D/g,"").slice(0,4);$("pin-in").value=v;if(v.length===4)$("pin-form").requestSubmit()};
+$("pin-cancel").onclick=()=>{$("pin-ov").hidden=true;if(location.hash==="#songs")history.replaceState(null,"","#"+(cur.view||"battle"))};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("pin-ov").hidden)$("pin-cancel").click()});
+$("adm-lock").onclick=()=>{adminOK=false;try{sessionStorage.removeItem("u2727.admin")}catch(_){}location.hash="battle";toast("관리자 모드를 잠갔어요")};
+function show(v){if(!views.includes(v))v="battle";if(v==="songs"&&!adminOK){askPin();v=(cur.view&&cur.view!=="songs")?cur.view:"battle"}
+{const vb=document.querySelector(".vbar");if(vb)vb.hidden=v!=="nolto"}views.forEach(x=>{$("v-"+x).hidden=x!==v;$("tab-"+x).setAttribute("aria-selected",x===v)});
   $("hud-l").textContent={nolto:"♪ 놀토 MODE (BONUS)",battle:"♪ BATTLE MODE",queue:"♪ ENTRY · QUEUE",songs:"♪ SONG EDIT"}[v];
   if(v==="songs")renderList();if(v==="nolto")renderFilters();cur.view=v;if(v==="battle")tbRender();if(v==="queue")qRender()}
 const cur={view:"battle"};
@@ -1606,7 +1627,7 @@ function loadSong(s){nTok++;picked=s;$("slot").classList.remove("picked");$("v-n
   drawQuiz();openVideo(s)}
 function drawQuiz(){const h=$("q-head"),box=$("q-ans");box.innerHTML="";
   const has=qs.length>0;["prev","next","reveal","hit","missx","nb","nf"].forEach(id=>$(id).disabled=!has);
-  if(!has){h.textContent="";box.innerHTML='<div class="note" style="text-align:left">이 곡은 아직 도전 구간이 없어요. <b>곡 관리</b>에서 <b>1:05-1:28 첫 후렴</b>처럼 시작과 끝 시간을 적어 두면, 그 구간에 가사 가림 화면이 떠요. 지금은 반주만 틀고 자유롭게 불러도 좋아요.</div>';
+  if(!has){h.textContent="";box.innerHTML='<div class="note" style="text-align:left">이 곡은 아직 도전 구간이 없어요. <b>관리자 모드</b>에서 <b>1:05-1:28 첫 후렴</b>처럼 시작과 끝 시간을 적어 두면, 그 구간에 가사 가림 화면이 떠요. 지금은 반주만 틀고 자유롭게 불러도 좋아요.</div>';
     $("tally").textContent=`${hit} / ${hit+miss}`;return}
   const q=qs[qi];h.textContent=`도전 ${qi+1} / ${qs.length}${done.has(qi)?" · 판정 완료":""}`;
   const t=document.createElement("div");t.className="sec";t.textContent=qName(q,qi);
@@ -1752,7 +1773,7 @@ $("b-pickmode").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;bmode
   $("bp-rand").hidden=bmode!=="rand";$("bp-num").hidden=bmode!=="search";$("bp-search").hidden=bmode!=="search";
   if(bmode==="search")setTimeout(()=>$("q-battle").focus(),0);tone(880,.05)};
 function bYears(){const c=$("b-years");c.innerHTML="";c.append(chip("전체","all",bYear==="all","k"));DECADES.forEach(d=>c.append(chip(d+"년대",String(d),bYear===String(d),"k")));}
-let bGen="all";function bGens(){const c=$("b-gens");c.innerHTML="";c.append(chip("전체","all",bGen==="all","k"));GENRES.forEach(g=>{const cnt=songs.filter(x=>!x.extra&&x.genre===g&&(bYear==="all"||String(dec(x.year))===bYear)).length;const ch=chip(`${g==="2-7 추천곡"?"⭐ 2-7 추천곡":g==="캐롤"?"🎄 캐롤":g} ${cnt}`,g,bGen===g,"k");if(!cnt){ch.disabled=true;ch.title=g==="2-7 추천곡"?"아직 2-7 추천곡이 없어요 · 곡 관리에서 장르를 2-7 추천곡으로 바꾸면 들어가요":"이 시대에는 이 장르 곡이 없어요"}c.append(ch)});if(bGen!=="all"&&!songs.some(x=>!x.extra&&x.genre===bGen&&(bYear==="all"||String(dec(x.year))===bYear))){}
+let bGen="all";function bGens(){const c=$("b-gens");c.innerHTML="";c.append(chip("전체","all",bGen==="all","k"));GENRES.forEach(g=>{const cnt=songs.filter(x=>!x.extra&&x.genre===g&&(bYear==="all"||String(dec(x.year))===bYear)).length;const ch=chip(`${g==="2-7 추천곡"?"⭐ 2-7 추천곡":g==="캐롤"?"🎄 캐롤":g} ${cnt}`,g,bGen===g,"k");if(!cnt){ch.disabled=true;ch.title=g==="2-7 추천곡"?"아직 2-7 추천곡이 없어요 · 관리자 모드에서 장르를 2-7 추천곡으로 바꾸면 들어가요":"이 시대에는 이 장르 곡이 없어요"}c.append(ch)});if(bGen!=="all"&&!songs.some(x=>!x.extra&&x.genre===bGen&&(bYear==="all"||String(dec(x.year))===bYear))){}
   const n=songs.filter(s=>!s.extra&&(bYear==="all"||String(dec(s.year))===bYear)&&(bGen==="all"||s.genre===bGen)&&!(skipPlayed&&isPlayed(s))).length;const sk=$("b-skip");if(sk){sk.setAttribute("aria-pressed",skipPlayed);sk.textContent=`🔁 오늘 부른 곡 빼기 (${PLAYED.size}곡)`}$("b-draw").textContent=n?`랜덤 선곡 ▶ (${n}곡)`:(skipPlayed&&PLAYED.size?"맞는 곡 없음 · 「오늘 부른 곡 빼기」를 꺼 보세요":"조건에 맞는 곡 없음")}
 $("b-years").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;bYear=b.dataset.v;tone(880,.05);bYears();bGens()};bYears();
 $("b-gens").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;bGen=b.dataset.v;tone(880,.05);bGens()};bGens();
@@ -1812,7 +1833,7 @@ function tbRender(){const B=$("tb-board");B.innerHTML="";
     b.textContent=r?`통과 ${r.o}/${r.t}`:live()&&i===ci()?"▶ 지금 차례":"대기";tt.append(b);B.append(c)});
   $("tb-round").textContent=M?(M.teams.length>1?"1:1 대결":"혼자 도전"):"";
   $("tb-nextm").textContent=QU.length?`다음: ${QU.slice(0,2).map(t=>t.n).join(" vs ")}${QU.length>2?` 외 ${QU.length-2}팀`:""}`:"대기열 비어 있음";
-  $("tb-q-btn").textContent=`📝 등록 · 대기열 (${QU.length})`;
+  $("tb-q-btn").textContent=`📝 입장 등록 (${QU.length})`;
   const T=M&&M.teams[ci()];
   $("tb-turn").textContent=!M?"":M.done?"🏆 대결이 끝났어요":
     !bPicked?`🎤 ${T.n} 차례! 아래에서 곡을 골라 주세요`:lyrEnd?`📜 ${T.n} · 가사를 외우는 중…`:
@@ -1967,7 +1988,7 @@ $("tb-undo").onclick=undo;$("tw-undo2").onclick=undo;$("tw-sd").onclick=startSD;
 $("tb-board-btn").onclick=openBoard;$("tb-check-btn").onclick=boothCheck;$("ck-again").onclick=boothCheck;$("ck-close").onclick=()=>{$("ck-over").hidden=true};
 $("q-export").onclick=exportRank;$("q-end").onclick=endDay;
 $("b-skip").onclick=()=>{skipPlayed=!skipPlayed;store.set("u2727.skipPlayed",skipPlayed);tone(880,.05);bGens()};
-/* ---------- 등록 · 대기열 ---------- */
+/* ---------- 입장 등록 ---------- */
 (function(){const box=$("qf-mem");for(let i=0;i<6;i++){const inp=document.createElement("input");inp.className="in";inp.maxLength=10;inp.id="qf-m"+i;
   inp.placeholder=i?`${i+1}번 멤버 (선택)`:"1번 멤버 (필수)";inp.setAttribute("aria-label",`${i+1}번 멤버`);box.append(inp)}})();
 $("q-form").onsubmit=e=>{e.preventDefault();const m=[0,1,2,3,4,5].map(i=>$("qf-m"+i).value.trim()).filter(Boolean);
@@ -1985,7 +2006,7 @@ function qRender(){const L=$("q-list");L.innerHTML="";$("q-count").textContent=`
   $("q-start").disabled=live();$("q-hint").textContent=live()?"지금 대결이 진행 중이에요":"두 팀을 고르거나, 한 팀 + 진행 요원 팀으로 대결해요";
   $("q-start").textContent="▶ 대결 팀 고르기";
   rankInto($("tb-rank"),6);
-  $("tab-queue").textContent=`📝 등록 · 대기열 (${QU.length})`}
+  $("tab-queue").textContent=`📝 입장 등록 (${QU.length})`}
 $("q-start").onclick=()=>{if(M&&M.done){M=null;saveM();clearSong()}SEL=null;location.hash="battle";tbRender()};
 let rcArm=0;$("q-rank-clear").onclick=()=>{if(Date.now()-rcArm>3000){rcArm=Date.now();$("q-rank-clear").textContent="한 번 더 누르면 지워요";setTimeout(()=>$("q-rank-clear").textContent="순위 지우기",3000);return}
   RANK=[];saveR();rcArm=0;$("q-rank-clear").textContent="순위 지우기";qRender();tbRender();toast("순위를 지웠어요")};
@@ -2138,7 +2159,7 @@ async function boothCheck(){const L=$("ck-list");L.innerHTML="";$("ck-over").hid
   if(w2){try{w2.close()}catch(e){}au.className="ok";au.firstChild.textContent="✅";au.querySelector("b").textContent="자동 창 열기 OK";au.querySelector("small").textContent="가사 공개가 끝나면 반주 창이 저절로 열려요"}
   else{au.className="bad";au.firstChild.textContent="⚠️";au.querySelector("b").textContent="자동 창 열기가 막혀 있어요";au.querySelector("small").textContent="팝업 「항상 허용」을 해 두면 가사 뒤 반주 창이 저절로 열려요. 지금 상태에선 가사가 끝난 뒤 Space를 한 번 눌러 주세요"}
   /* ⑥ 설문 */
-  add(GF.sheet?true:null,GF.sheet?"구글 설문 연결됨":"구글 설문 미연결",GF.sheet?$("gf-stat").textContent:"등록 · 대기열 → 「⚙ 설문 연결」 (직접 입력만 써도 괜찮아요)")}
+  add(GF.sheet?true:null,GF.sheet?"구글 설문 연결됨":"구글 설문 미연결",GF.sheet?$("gf-stat").textContent:"입장 등록 → 「⚙ 설문 연결」 (직접 입력만 써도 괜찮아요)")}
 /* ---------- 구글 설문 → 대기열 ---------- */
 let GF=store.get("u2727.gform",{form:"",sheet:"",auto:true,seen:[]});if(!GF.seen)GF.seen=[];
 const saveGF=()=>store.set("u2727.gform",GF);
@@ -2211,7 +2232,7 @@ addEventListener("keydown",e=>{if(cur.view==="battle"&&(e.ctrlKey||e.metaKey)&&(
 /* 진행 중이던 대결 복원 */
 if(M&&M.song){const s=songs.find(x=>String(x.tj)===String(M.song.tj))||(M.song.title?{...M.song,extra:true}:null);if(s){bPicked=s;bShow(s);$("b-open").href=ytUrl(s);TS=buildParts(s);if(M.sd&&!M.done)TS=[TS[M.sd.k]];TJ=Array.isArray(M.tj)&&M.tj.length===TS.length?M.tj:TS.map(()=>null);TH=Array.isArray(M.th)&&M.th.length===TS.length?M.th:TS.map(()=>false)}}
 
-/* ---------- 곡 관리 ---------- */
+/* ---------- 관리자 모드 ---------- */
 let editId=null;
 const needInfo=s=>!s.vid&&!ytId(s.link);
 $("f-genre").innerHTML=GENRES.map(g=>`<option>${g}</option>`).join("");
